@@ -248,6 +248,7 @@ test('the policy blocks uploads, and the app works offline', async ({ page, cont
   expect(refused).toBe(true);
   errors.length = 0;
   await page.evaluate(() => navigator.serviceWorker.ready);
+  await expect.poll(() => page.evaluate(async () => Boolean(await caches.match('/pdfjs/files.json'))), { timeout: 45_000 }).toBe(true);
   await page.reload();
   await context.setOffline(true);
   await page.goto('/pdf-to-img');
