@@ -3,7 +3,7 @@ import {
   PDFArray, PDFDict, PDFDocument, PDFName, PDFNumber, PDFRawStream, PDFRef, PDFStream, degrees,
 } from 'pdf-lib';
 import {
-  isJpeg, jpegChannels, jpegOrientation, looksLikePdf, stripJpegMetadata, undoPngPredictor,
+  isJpeg, jpegChannels, looksLikePdf, stripJpegMetadata, undoPngPredictor,
 } from './bytes';
 import { ToolError } from './errors';
 import { encode } from './image';
@@ -192,22 +192,13 @@ export async function rebuildPdf(bytes, pages) {
   return { bytes: await out.save(), pages: out.getPageCount() };
 }
 
-/** images: [{ type, bytes, bitmap }]. bitmap is already upright. */
+/** images: JPEG or PNG bytes, already upright, in page order. */
 export async function imagesToPdf(images, { a4 = false } = {}, onProgress = () => {}) {
   const doc = await PDFDocument.create();
-  for (const [i, { type, bytes, bitmap }] of images.entries()) {
+  for (const [i, bytes] of images.entries()) {
     onProgress(i / images.length);
-    let picture;
-    const cleanJpeg = isJpeg(bytes) && jpegChannels(bytes) !== 4 && jpegOrientation(bytes) === 1;
-    if (cleanJpeg) picture = await doc.embedJpg(bytes);
-    else {
-      // JPG cannot hold transparency, so only photos go that way.
-      const target = isJpeg(bytes) ? 'image/jpeg' : 'image/png';
-      const blob = await encode(bitmap, { type: type === 'image/webp' ? 'image/jpeg' : target, quality: 0.92 });
-      const data = new Uint8Array(await blob.arrayBuffer());
-      picture = blob.type === 'image/jpeg' ? await doc.embedJpg(data) : await doc.embedPng(data);
-    }
-    bitmap.close();
+    // PDF readers ignore a photo's metadata, but it can hold where it was taken.
+    const picture = isJpeg(bytes) ? await doc.embedJpg(stripJpegMetadata(bytes)) : await doc.embedPng(bytes);
     if (!a4) {
       doc.addPage([picture.width, picture.height]).drawImage(picture, {
         x: 0, y: 0, width: picture.width, height: picture.height,

@@ -68,7 +68,7 @@ export default function App() {
       <PageEffects />
       <header className="bar">
         <Link to="/" className="brand">
-          <img src="/favicon.svg" alt="" width="36" height="36" />
+          <img src="/icon-192.png" alt="" width="36" height="36" />
           Suites
         </Link>
         <Menu />

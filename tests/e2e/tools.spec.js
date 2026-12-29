@@ -137,6 +137,18 @@ test('images to PDF: order, sizes and sideways photos', async ({ page }) => {
   expect(a4.getPages().map((p) => Math.round(p.getWidth()))).toEqual([842, 842, 595, 842]);
 });
 
+test('images to PDF: many large photos, and no location left inside', async ({ page }) => {
+  await page.goto('/img-to-pdf');
+  const file = await jpg(page, 'big.jpg', { w: 2800, h: 2100 });
+  const tagged = sideways(file.data);
+  tagged[tagged.indexOf('Exif') + 24] = 1; // upright, so the photo is embedded as it is
+  await upload(page, Array.from({ length: 12 }, (_, i) => ({ ...file, name: `p${i}.jpg`, data: i % 2 ? tagged : sideways(file.data) })));
+  await run(page, 'Make the PDF');
+  await expect(page.getByText('PDF with 12 pages')).toBeVisible({ timeout: 50_000 });
+  const out = await download(page);
+  expect(out.data.includes('Exif')).toBe(false);
+});
+
 test('compress PDF: pictures shrink, text survives', async ({ page }) => {
   await page.goto('/pdf-compress');
   const data = await pdf({ images: [
