@@ -1,43 +1,45 @@
-# Suites.
+# Suites
 
-**Suites.** is a blazing-fast, strictly offline-first toolkit for manipulating Images and PDFs directly in your browser. 
-No data ever leaves your device—everything is processed locally using WebAssembly and Canvas APIs.
+Image and PDF tools that run inside your browser. Nothing is uploaded, and after the first visit it works with the internet off.
 
-**Live Deployment:** [https://suites-sit.netlify.app](https://suites-sit.netlify.app)
+**Open it:** https://suites-sit.netlify.app
 
-## Features
+| Images | PDFs |
+|---|---|
+| Compress by quality, or to an exact size in KB | Compress (only the pictures; text stays text) |
+| Crop, free or to a set ratio | Merge in any order |
+| Convert between JPG, PNG and WebP | Remove, rotate and reorder pages |
+| Turn images into a PDF | Save pages as JPG or PNG |
 
-### Image Ecosystem
-- **Compress IMAGE**: Intelligent downsizing and quality reduction for sharing online.
-- **Crop IMAGE**: Precision cropping and aspect ratio constraints.
-- **Convert to JPG**: Converts next-gen formats (WEBP) or standard formats (PNG, GIF) into standard JPGs instantly.
+## Why your files stay with you
 
-### PDF Bridge
-- **IMG to PDF**: Merges multiple image files into a single, cohesive PDF document.
-- **PDF to IMG**: Extracts high-quality pages out of massive PDF documents directly to your local disk.
+There is no server code. The site's Content Security Policy also tells the browser to refuse connections to any other address, and a test checks that it does. Everything the app needs, including fonts and the PDF engine, is served from the same site.
 
-## Tech Stack
-- **Framework**: React.js (Vite)
-- **Styling**: Vanilla CSS Modules (No Tailwind)
-- **PDF Engine**: `pdf-lib` and `pdfjs-dist`
-- **Architecture**: Progressive Web App (PWA) configured for standalone Desktop/Mobile offline installation.
+## Limits
 
-## Deployment & Installation
+- 50 MB and 100 megapixels per image, 200 MB per PDF.
+- Password-protected PDFs are refused. Remove the password first.
+- PDF compression leaves CMYK, indexed and masked images alone, because changing them could alter their colours.
+- Compressing or editing a PDF breaks digital signatures. Merging and page editing do not keep bookmarks.
 
-### Web Host (Netlify)
-This project is configured out-of-the-box for Netlify deployment via the `netlify.toml` file (which handles React Router single-page redirects).
+## Run it
 
-1. Run `npm run build`.
-2. Drag and drop the `dist/` folder into Netlify Drop, or connect your GitHub repository directly to a Netlify project.
+Needs Node 22 or later.
 
-### Mobile & Desktop App (PWA)
-Suites is a Progressive Web App (PWA). Once deployed:
-- **On Desktop**: Open the site in Chrome/Edge and click the "Install App" icon in the URL bar to get a standalone desktop window and icon.
-- **On Mobile**: Open the site in iOS Safari or Android Chrome and tap "Add to Home Screen" to install it as a native offline app.
-- **Size**: Because it uses your native web engine, the entire installed app size is just ~2MB instead of 150MB+ like traditional Electron apps!
-
-## Development
-```bash
+```sh
 npm install
 npm run dev
 ```
+
+| Command | What it does |
+|---|---|
+| `npm test` | Unit tests |
+| `npm run build` | Production build in `dist/` |
+| `npm run test:e2e` | Runs every tool in Chrome with real files (build first) |
+| `npm run lint` | ESLint |
+
+## How it is built
+
+React and Vite. Heavy work happens in a Web Worker (`src/engine/worker.js`) so the page never freezes. `src/engine` has no React in it; `src/tools` has one file per tool. PDFs are edited with pdf-lib and drawn with PDF.js.
+
+Security headers live in `security-headers.mjs` and `netlify.toml`; a unit test keeps them the same.
