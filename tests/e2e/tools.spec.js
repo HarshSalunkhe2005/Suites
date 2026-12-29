@@ -4,12 +4,12 @@ import { PDFDocument } from 'pdf-lib';
 import { download, inspect, pdf, picture, sideways, upload } from './fixtures';
 
 let errors;
-test.beforeEach(async ({ page }) => {
+test.beforeEach(async ({ page, baseURL }) => {
   errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   page.on('request', (r) => {
-    if (!/^(http:\/\/localhost:4173|blob:|data:)/.test(r.url())) errors.push(`outside request: ${r.url()}`);
+    if (!/^(blob|data):/.test(r.url()) && new URL(r.url()).origin !== new URL(baseURL).origin) errors.push(`outside request: ${r.url()}`);
   });
 });
 test.afterEach(() => expect(errors).toEqual([]));
