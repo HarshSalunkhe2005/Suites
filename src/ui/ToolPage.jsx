@@ -1,12 +1,20 @@
+import { useNavigate } from 'react-router-dom';
 import DropZone from './DropZone';
 import Icon from './Icon';
 import Tape from './Tape';
+import { putOnTable } from './table';
 
 export default function ToolPage({
   title, intro, kind, single, table, job, children, preview, action, onRun, blocked, note,
 }) {
   const { items, problems, add, clear } = table;
   const noun = kind === 'pdf' ? 'PDF' : 'image';
+  const navigate = useNavigate();
+  const carryOn = async () => {
+    const { blob, name } = job.result;
+    await putOnTable([new File([blob], name, { type: blob.type })]);
+    navigate('/');
+  };
   const addFiles = async (files) => {
     if (await add(files)) job.reset();
   };
@@ -75,10 +83,15 @@ export default function ToolPage({
               {job.result.detail && <p>{job.result.detail}</p>}
               {job.result.before > 0 && <Tape before={job.result.before} after={job.result.blob.size} />}
             </div>
-            <a className="btn btn-main" href={job.result.url} download={job.result.name}>
-              <Icon name="download" />
-              Download {job.result.name.split('.').pop().toUpperCase()}
-            </a>
+            <div className="result-actions">
+              <a className="btn btn-main" href={job.result.url} download={job.result.name}>
+                <Icon name="download" />
+                Download {job.result.name.split('.').pop().toUpperCase()}
+              </a>
+              {/^image\/|pdf$/.test(job.result.blob.type) && !job.result.final && (
+                <button type="button" className="btn btn-quiet" onClick={carryOn}>Use it in another tool</button>
+              )}
+            </div>
           </section>
         )}
       </div>

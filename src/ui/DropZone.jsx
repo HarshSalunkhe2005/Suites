@@ -3,7 +3,7 @@ import { useState } from 'react';
 const ACCEPT = { image: 'image/*', pdf: 'application/pdf,.pdf', any: 'image/*,application/pdf,.pdf' };
 
 /** A real file input inside a label, so keyboard and screen readers just work. */
-export default function DropZone({ kind, multiple, onFiles, title, hint, compact }) {
+export default function DropZone({ kind, multiple, onFiles, title, hint, compact, light }) {
   const [over, setOver] = useState(false);
   const [reading, setReading] = useState(false);
 
@@ -20,7 +20,7 @@ export default function DropZone({ kind, multiple, onFiles, title, hint, compact
 
   return (
     <label
-      className={`drop${over ? ' is-over' : ''}${compact ? ' is-compact' : ''}`}
+      className={`drop${over ? ' is-over' : ''}${compact ? ' is-compact' : ''}${light ? ' is-light' : ''}`}
       onDragOver={(e) => {
         e.preventDefault();
         setOver(true);

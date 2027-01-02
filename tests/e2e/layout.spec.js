@@ -1,7 +1,8 @@
+import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { pdf, picture, upload } from './fixtures';
 
-const PATHS = ['/', '/compress', '/crop', '/convert', '/img-to-pdf', '/pdf-compress', '/pdf-merge', '/pdf-pages', '/pdf-to-img', '/nope'];
+const PATHS = ['/', ...[...readFileSync('src/tools/list.js', 'utf8').matchAll(/\('(\/[\w-]+)'/g)].map((match) => match[1]), '/nope'];
 
 for (const path of PATHS) {
   test(`fits the screen, with one h1 and big targets: ${path}`, async ({ page }, info) => {
@@ -15,6 +16,7 @@ for (const path of PATHS) {
       await expect(page.locator('.ticket, .fitting').first()).toBeVisible();
       if (path === '/pdf-pages') await expect(page.locator('.sheet img')).toHaveCount(4);
     }
+    if (/split|crop|edit|sign|form|numbers|watermark|redact|ocr/.test(path) && path !== '/crop') await expect(page.locator('.stage-page canvas')).toBeVisible();
     const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(wide).toBe(0);
     if (info.project.name === 'phone') {

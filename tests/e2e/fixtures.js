@@ -1,4 +1,21 @@
+import { expect } from '@playwright/test';
 import { degrees, PDFDocument, StandardFonts } from 'pdf-lib';
+
+// The OCR engine warns about two settings it does not know. That is harmless.
+/** Fail a test on any console error, or any request to another site. */
+export function watch(test) {
+  const errors = [];
+  test.beforeEach(({ page, baseURL }) => {
+    errors.length = 0;
+    page.on('pageerror', (e) => errors.push(e.message));
+    page.on('console', (m) => m.type() === 'error' && !/Parameter not found/.test(m.text()) && errors.push(m.text()));
+    page.on('request', (r) => {
+      if (!/^(blob|data):/.test(r.url()) && new URL(r.url()).origin !== new URL(baseURL).origin) errors.push(`outside request: ${r.url()}`);
+    });
+  });
+  test.afterEach(() => expect(errors).toEqual([]));
+  return errors;
+}
 
 /** Draw a noisy picture in the browser, so sizes behave like a real photo. */
 export async function picture(page, { type = 'image/jpeg', w = 1600, h = 1200, clear = false } = {}) {

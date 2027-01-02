@@ -6,6 +6,8 @@ const channel = process.env.CI ? undefined : 'chrome';
 export default defineConfig({
   testDir: 'tests/e2e',
   timeout: 60_000,
+  fullyParallel: true,
+  workers: process.env.CI ? 2 : 6,
   retries: process.env.CI ? 1 : 0,
   reporter: 'list',
   use: { baseURL: site ?? 'http://localhost:4173', channel },

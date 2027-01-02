@@ -6,6 +6,7 @@ import { HEADERS } from './security-headers.mjs';
 
 const pdfjs = JSON.parse(readFileSync(new URL('./node_modules/pdfjs-dist/package.json', import.meta.url), 'utf8'));
 const PDFJS_CACHE = `pdfjs-${pdfjs.version}`;
+const OCR_CACHE = 'ocr-7';
 
 export default defineConfig({
   define: { __PDFJS_CACHE__: JSON.stringify(PDFJS_CACHE) },
@@ -20,12 +21,17 @@ export default defineConfig({
       workbox: {
         // The service worker fetches these one by one, so only the app itself is
         // here. src/offline.js stores the 200 small PDF.js files in parallel.
-        globPatterns: ['**/*.{js,mjs,css,html,svg,png,woff2}'],
-        globIgnores: ['pdfjs/**'],
+        globPatterns: ['**/*.{js,mjs,css,html,svg,png,woff2,wasm}'],
+        globIgnores: ['pdfjs/**', 'ocr/**'],
         runtimeCaching: [{
           urlPattern: /\/pdfjs\//,
           handler: 'CacheFirst',
           options: { cacheName: PDFJS_CACHE },
+        }, {
+          // Several MB, so it is kept only once somebody reads a scan.
+          urlPattern: /\/ocr\//,
+          handler: 'CacheFirst',
+          options: { cacheName: OCR_CACHE },
         }],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
       },

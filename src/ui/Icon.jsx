@@ -6,6 +6,7 @@ const PATHS = {
   close: 'M6 6l12 12M18 6L6 18',
   rotate: 'M20 11a8 8 0 1 0-2.3 6.2M20 4v7h-7',
   download: 'M12 4v11M7 11l5 5 5-5M5 20h14',
+  undo: 'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',
   chevron: 'M6 9l6 6 6-6',
 };
 

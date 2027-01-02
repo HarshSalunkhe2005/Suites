@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { TOOLS } from './tools/list';
+import { GROUPS, TOOLS } from './tools/list';
 import DropZone from './ui/DropZone';
 import { filesOnTable, putOnTable } from './ui/table';
 import { plural } from './tools/batch';
@@ -30,7 +30,7 @@ export default function Home() {
       <header className="home-head">
         <h1>Files, cut to fit.</h1>
         <p>
-          Shrink, crop, convert and join images and PDFs. The work happens inside this tab:
+          Shrink, edit, sign, lock and convert PDFs and images. The work happens inside this tab:
           nothing is uploaded, and it keeps working with the internet off.
         </p>
       </header>
@@ -61,11 +61,11 @@ export default function Home() {
       </div>
 
       <div className="racks">
-        {[['image', 'Images'], ['pdf', 'PDFs']].map(([kind, label]) => (
-          <section key={kind}>
-            <h2>{label}</h2>
+        {GROUPS.map((group) => (
+          <section key={group}>
+            <h2>{group}</h2>
             <ul className="rack">
-              {TOOLS.filter((tool) => tool.kind === kind).map((tool) => <ToolRow key={tool.path} tool={tool} />)}
+              {TOOLS.filter((tool) => tool.group === group).map((tool) => <ToolRow key={tool.path} tool={tool} />)}
             </ul>
           </section>
         ))}

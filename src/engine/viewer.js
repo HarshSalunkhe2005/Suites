@@ -23,7 +23,7 @@ export async function openPdf(file) {
   } catch (error) {
     task.destroy();
     if (error?.name === 'PasswordException') {
-      throw new ToolError(`${file.name} is password protected. Remove the password first.`);
+      throw new ToolError(`${file.name} is password protected. Use Unlock a PDF first.`);
     }
     throw new ToolError(`${file.name} is damaged and cannot be read.`);
   }

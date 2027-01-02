@@ -1,7 +1,7 @@
 import { Component, Suspense, useEffect, useRef } from 'react';
 import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import Home from './Home';
-import { TOOLS } from './tools/list';
+import { GROUPS, TOOLS } from './tools/list';
 import Icon from './ui/Icon';
 
 class Boundary extends Component {
@@ -44,7 +44,14 @@ function Menu() {
     <details className="menu" ref={ref}>
       <summary>All tools <Icon name="chevron" /></summary>
       <nav aria-label="Tools">
-        {TOOLS.map((tool) => <NavLink key={tool.path} to={tool.path}>{tool.name}</NavLink>)}
+        <div className="menu-groups">
+          {GROUPS.map((group) => (
+            <div key={group}>
+              <h2>{group}</h2>
+              {TOOLS.filter((tool) => tool.group === group).map((tool) => <NavLink key={tool.path} to={tool.path}>{tool.name}</NavLink>)}
+            </div>
+          ))}
+        </div>
       </nav>
     </details>
   );

@@ -17,7 +17,7 @@ const LEVELS = {
 const MAX_PIXELS = 100_000_000;
 const A4 = [595.28, 841.89];
 
-async function load(bytes, name = 'This file') {
+export async function load(bytes, name = 'This file') {
   if (!looksLikePdf(bytes)) throw new ToolError(`${name} is not a PDF.`);
   try {
     const doc = await PDFDocument.load(bytes, { updateMetadata: false });
@@ -26,7 +26,7 @@ async function load(bytes, name = 'This file') {
     return doc;
   } catch (error) {
     if (/encrypted/i.test(String(error?.message))) {
-      throw new ToolError(`${name} is password protected. Remove the password first.`);
+      throw new ToolError(`${name} is password protected. Use Unlock a PDF first.`);
     }
     throw new ToolError(`${name} is damaged and cannot be read.`);
   }
@@ -134,8 +134,8 @@ async function shrinkImage(context, stream, { quality, maxEdge }) {
 }
 
 /** Recompress pictures only. Text stays text: sharp, selectable, searchable. */
-export async function compressPdf(bytes, level, onProgress = () => {}) {
-  const doc = await load(bytes);
+export async function compressPdf(bytes, level, onProgress = () => {}, name = undefined) {
+  const doc = await load(bytes, name);
   const { context } = doc;
   dropUnused(context);
   const settings = LEVELS[level];
@@ -190,6 +190,19 @@ export async function rebuildPdf(bytes, pages) {
     out.addPage(page);
   });
   return { bytes: await out.save(), pages: out.getPageCount() };
+}
+
+/** groups: lists of page indices. Each list becomes its own PDF. */
+export async function splitPdf(bytes, groups, onProgress = () => {}) {
+  const source = await load(bytes);
+  const files = [];
+  for (const [i, group] of groups.entries()) {
+    onProgress(i / groups.length);
+    const out = await PDFDocument.create();
+    for (const page of await out.copyPages(source, group)) out.addPage(page);
+    files.push(await out.save());
+  }
+  return { files };
 }
 
 /** images: JPEG or PNG bytes, already upright, in page order. */

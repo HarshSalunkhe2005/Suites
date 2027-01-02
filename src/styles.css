@@ -30,7 +30,7 @@ h1, h2 { font-family: var(--display); font-weight: 700; line-height: 1.05; text-
 a { color: inherit; text-underline-offset: 0.2em; }
 img { max-width: 100%; display: block; }
 ul, ol { list-style: none; padding: 0; }
-button, input { font: inherit; color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
 button, label, summary, a { -webkit-tap-highlight-color: transparent; }
 :focus-visible { outline: 3px solid var(--tie); outline-offset: 3px; }
 .table :focus-visible { outline-color: var(--tape); }
@@ -48,7 +48,12 @@ button, label, summary, a { -webkit-tap-highlight-color: transparent; }
 .menu summary:hover, .menu[open] summary { background: var(--raised); }
 .menu summary .icon { transition: rotate 0.15s var(--ease); }
 .menu[open] summary .icon { rotate: 180deg; }
-.menu nav { position: absolute; right: 0; top: calc(100% + 0.4rem); z-index: 10; width: 15rem; padding: 0.4rem; background: var(--raised); border-radius: var(--radius); box-shadow: 0 12px 32px rgb(27 29 33 / 0.2); }
+.menu nav { position: absolute; right: 0; top: calc(100% + 0.4rem); z-index: 10; width: min(46rem, 100vw - 2rem); max-height: calc(100dvh - 6rem); overflow-y: auto; padding: 1rem; background: var(--raised); border-radius: var(--radius); box-shadow: 0 12px 32px rgb(27 29 33 / 0.2); }
+/* Groups flow into columns and never break across them. */
+/* The columns sit inside the scroller: on it, they would overflow sideways. */
+.menu-groups { columns: 3; column-gap: 0.75rem; }
+.menu-groups > div { break-inside: avoid; padding-bottom: 0.75rem; }
+.menu nav h2 { font-size: 1.15rem; padding: 0.35rem 0.75rem; }
 .menu nav a { display: flex; align-items: center; min-height: 44px; padding-inline: 0.75rem; border-radius: 4px; text-decoration: none; }
 .menu nav a:hover { background: var(--surface); }
 .menu nav a.active { background: var(--cloth); color: var(--chalk); }
@@ -103,7 +108,8 @@ button, label, summary, a { -webkit-tap-highlight-color: transparent; }
     repeating-linear-gradient(90deg, var(--ink) 0 1px, transparent 1px 10px);
   background-size: 100% 22px, 100% 15px, 100% 8px; }
 .edge-tape { position: absolute; inset: auto 0 0; height: 2.75rem; }
-.racks { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5rem; margin-top: 3.5rem; }
+.racks { columns: 2; column-gap: 3.5rem; margin-top: 3.5rem; }
+.racks section { break-inside: avoid; padding-bottom: 2.75rem; }
 .racks h2 { font-size: 2rem; margin-bottom: 0.75rem; }
 .rack li { border-top: 1px solid var(--line); }
 .rack a { display: grid; gap: 0.1rem; padding: 0.9rem 0; text-decoration: none; transition: translate 0.15s var(--ease); }
@@ -119,10 +125,19 @@ button, label, summary, a { -webkit-tap-highlight-color: transparent; }
 .bench.has-files { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; gap: 1.25rem; align-items: start; }
 .ticket { background: var(--raised); border-radius: 10px; padding: 1.25rem; display: grid; gap: 0.75rem; position: sticky; top: 1rem; }
 .ticket fieldset { border: 0; padding: 0; min-width: 0; display: grid; gap: 1.1rem; margin-bottom: 0.25rem; }
+.ticket fieldset:empty { display: none; }
 .field { display: grid; gap: 0.4rem; min-width: 0; }
 .field-label { font-weight: 600; font-size: 0.95rem; }
-.field input:is([type='text'], [type='number']) { width: 100%; min-height: 48px; padding: 0.5rem 0.75rem; border: 1px solid #868d99; border-radius: var(--radius); background: #fff; }
+.field :is(input:is([type='text'], [type='number'], [type='password']), textarea) { width: 100%; min-height: 48px; padding: 0.5rem 0.75rem; border: 1px solid #868d99; border-radius: var(--radius); background: #fff; }
 .field input::placeholder { color: #666d79; opacity: 1; }
+.field textarea { resize: vertical; }
+.tick { display: flex; align-items: center; gap: 0.6rem; min-height: 44px; cursor: pointer; line-height: 1.3; }
+.tick input { width: 20px; height: 20px; flex: none; }
+.thirds .choice { display: grid; grid-template-columns: repeat(3, 1fr); }
+.adders { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; }
+.adders .btn { padding-inline: 0.4rem; }
+.btn-plain.is-on { background: var(--cloth); color: var(--chalk); }
+.btn-plain:disabled { color: #7a818d; background: var(--surface); }
 .row { display: flex; gap: 0.5rem; }
 .choice { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .choice label { flex: 1 1 auto; position: relative; }
@@ -161,6 +176,47 @@ button, label, summary, a { -webkit-tap-highlight-color: transparent; }
 .crop-stage { display: grid; justify-items: center; }
 .crop-stage img { max-height: 62vh; }
 
+/* One page on the cloth, with marks on top */
+.stage { display: grid; justify-items: center; gap: 0.75rem; }
+.stage-wait { min-height: 19rem; display: grid; place-content: center; color: var(--chalk-dim); }
+.stage-nav { align-items: center; gap: 0.5rem; font-variant-numeric: tabular-nums; }
+.stage-page { position: relative; width: 100%; background: #fff; box-shadow: 0 6px 20px rgb(0 0 0 / 0.4); container-type: inline-size; }
+.stage-page canvas { display: block; width: 100%; height: 100%; }
+.stage-page > div:first-child { position: absolute; inset: 0; }
+.stage-marks { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; user-select: none; }
+.is-marker { mix-blend-mode: multiply; }
+.is-drawing { cursor: crosshair; touch-action: none; }
+.mark { cursor: grab; touch-action: none; }
+.mark:active { cursor: grabbing; }
+.is-drawing .mark { pointer-events: none; }
+.mark-hit { fill: transparent; stroke: transparent; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.mark:hover .mark-hit { stroke: #868d99; }
+.mark[aria-pressed='true'] .mark-hit { stroke: var(--tie); stroke-dasharray: 6 4; }
+.stage .mark { outline: none !important; } /* .mark-hit shows focus instead */
+.mark:focus-visible .mark-hit { stroke: var(--tie); stroke-width: 3; stroke-dasharray: none; }
+.mark-corner { cursor: nwse-resize; fill: var(--tie); }
+.trail { fill: none; stroke: var(--tie); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+rect.trail { fill: rgb(0 0 0 / 0.35); stroke-width: 1; }
+.stage-page .stage-crop { position: absolute; inset: 0; display: block; }
+.stage-crop > div:first-child, .stage-fill { width: 100%; height: 100%; max-height: none; }
+.form-boxes > * { position: absolute; padding: 0 0.2em; border: 0; border-radius: 2px; background: rgb(28 63 148 / 0.13); color: #10131a; line-height: 1.2; resize: none; min-width: 0; }
+.form-boxes > :hover { background: rgb(28 63 148 / 0.22); }
+.form-boxes > :focus-visible { outline: 2px solid var(--tie); outline-offset: 1px; background: #fff; }
+
+/* Signature */
+.sign { display: grid; gap: 0.9rem; min-width: 0; }
+.sign-pad { width: 100%; height: 9rem; background: linear-gradient(#b4bac5, #b4bac5) 50% 75% / 86% 1px no-repeat #fff; border: 1px solid #868d99; border-radius: var(--radius); touch-action: none; cursor: crosshair; }
+.field .sign-name { font: 600 1.9rem/1.2 'Caveat', cursive; }
+.drop.is-light { color: var(--ink); margin-top: 0; }
+.drop.is-light::before { --s: var(--muted) 0 10px, transparent 10px 16px; }
+.drop.is-light:hover, .drop.is-light.is-over { background: var(--surface); }
+
+/* Compare */
+.changes { margin-top: 1.25rem; background: var(--raised); border-radius: 10px; padding: 1.5rem; }
+.changes-text { margin-top: 0.75rem; max-width: 70ch; white-space: pre-wrap; overflow-wrap: anywhere; }
+.changes ins { background: #d3efd9; color: #0d4a1e; text-decoration: none; border-radius: 2px; padding-inline: 2px; }
+.changes del { background: #fbe4e4; color: #7d0c10; border-radius: 2px; padding-inline: 2px; }
+
 /* Outcome */
 .outcome { margin-top: 1.25rem; display: grid; gap: 1rem; }
 .problem { padding: 0.9rem 1.1rem; background: #fbe4e4; color: #7d0c10; border-radius: var(--radius); overflow-wrap: anywhere; }
@@ -169,6 +225,7 @@ progress::-webkit-progress-bar { background: var(--line); }
 progress::-webkit-progress-value { background: var(--tie); }
 progress::-moz-progress-bar { background: var(--tie); }
 .result { background: var(--raised); border-radius: 10px; padding: 1.5rem; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1.5rem; align-items: end; }
+.result-actions { display: grid; gap: 0.25rem; }
 .result h2 { font-size: 2rem; }
 .result p { color: var(--muted); }
 .tape { margin-top: 0.9rem; }
@@ -188,7 +245,10 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; }
   .table { padding: 0.9rem; }
   .home-table { padding-bottom: 3.65rem; }
   .drop, .fitting { min-height: 13rem; }
-  .racks { grid-template-columns: 1fr; gap: 2.5rem; margin-top: 2.5rem; }
+  .racks { columns: 1; margin-top: 2.5rem; }
+  .menu nav { padding: 0.5rem; }
+  .menu-groups { columns: 2; }
+  .menu nav a, .menu nav h2 { padding-inline: 0.5rem; }
   .bench.has-files, .result { grid-template-columns: minmax(0, 1fr); }
   .ticket { position: static; }
   .pages { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }

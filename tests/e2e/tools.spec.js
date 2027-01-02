@@ -1,18 +1,9 @@
 import { expect, test } from '@playwright/test';
 import { unzipSync } from 'fflate';
 import { PDFDocument } from 'pdf-lib';
-import { download, inspect, pdf, picture, sideways, upload } from './fixtures';
+import { download, inspect, pdf, picture, sideways, upload, watch } from './fixtures';
 
-let errors;
-test.beforeEach(async ({ page, baseURL }) => {
-  errors = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
-  page.on('request', (r) => {
-    if (!/^(blob|data):/.test(r.url()) && new URL(r.url()).origin !== new URL(baseURL).origin) errors.push(`outside request: ${r.url()}`);
-  });
-});
-test.afterEach(() => expect(errors).toEqual([]));
+const errors = watch(test);
 
 const run = (page, name) => page.getByRole('button', { name }).click();
 const jpg = async (page, name = 'trip.v2.jpg', options) => ({ name, type: 'image/jpeg', data: await picture(page, options) });

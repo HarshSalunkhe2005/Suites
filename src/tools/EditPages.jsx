@@ -82,7 +82,7 @@ export default function EditPages() {
 
   return (
     <ToolPage
-      title="Edit PDF pages"
+      title="Organise PDF pages"
       intro="Untick pages to leave them out. Rotate or move the rest."
       kind="pdf" single table={table} job={job} onRun={go}
       action={`Save ${plural(kept.length, 'page')}`}

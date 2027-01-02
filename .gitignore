@@ -8,3 +8,4 @@ design
 *.log
 .DS_Store
 .netlify
+public/ocr
